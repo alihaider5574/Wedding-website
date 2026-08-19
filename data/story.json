@@ -1,0 +1,31 @@
+{
+  "label": "Our Journey",
+  "title": "Our Story",
+  "subtitle": "Every love story is beautiful, but ours is our favorite — a winding path of laughter, quiet moments, and the kind of knowing that settles deep in your bones.",
+  "milestones": [
+    {
+      "year": "Summer 2019",
+      "title": "How We Met",
+      "description": "A mutual friend's rooftop dinner party in the city. She wore a yellow sundress; he couldn't stop telling terrible jokes. By dessert, they'd exchanged numbers and the promise of \"getting coffee sometime.\"",
+      "image": "/images/gallery4.png"
+    },
+    {
+      "year": "Spring 2020",
+      "title": "The First \"I Love You\"",
+      "description": "During a Sunday morning hike through the redwoods, fog still clinging to the treetops. He said it first — halfway up the trail, slightly out of breath, completely certain.",
+      "image": "/images/gallery1.png"
+    },
+    {
+      "year": "December 2022",
+      "title": "Moving In Together",
+      "description": "A tiny apartment with creaky floors and a kitchen barely big enough for two. They painted the walls on a whim, argued over bookshelves, and learned that love is also patience.",
+      "image": "/images/gallery3.png"
+    },
+    {
+      "year": "June 2025",
+      "title": "The Proposal",
+      "description": "He planned a quiet weekend at the coast. At sunset, with the waves below and the sky burning gold, he knelt down. She laughed, then cried, then said yes before he could finish asking.",
+      "image": "/images/gallery6.png"
+    }
+  ]
+}

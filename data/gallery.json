@@ -1,0 +1,35 @@
+{
+  "label": "Captured Moments",
+  "title": "Gallery",
+  "subtitle": "A glimpse of the moments, details, and places that make our story beautiful",
+  "photos": [
+    {
+      "src": "/images/hero.png",
+      "alt": "Couple in the garden at golden hour"
+    },
+    {
+      "src": "/images/gallery1.png",
+      "alt": "Bridal bouquet with peonies and roses"
+    },
+    {
+      "src": "/images/gallery2.png",
+      "alt": "Ceremony setup with floral arch"
+    },
+    {
+      "src": "/images/gallery3.png",
+      "alt": "Elegant reception table setting"
+    },
+    {
+      "src": "/images/gallery4.png",
+      "alt": "Couple walking through vineyard at sunset"
+    },
+    {
+      "src": "/images/gallery5.png",
+      "alt": "Three-tier wedding cake with gold leaf"
+    },
+    {
+      "src": "/images/gallery6.png",
+      "alt": "Wedding rings on velvet box"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "label": "With Gratitude",
+  "title": "Registry",
+  "note": "Your presence at our wedding is the greatest gift of all. But if you'd like to honor us with something more, we've curated a few registries below.",
+  "registries": [
+    {
+      "name": "Crate & Barrel",
+      "description": "Kitchen essentials, home décor, and the beautiful everyday things.",
+      "icon": "home",
+      "link": "#"
+    },
+    {
+      "name": "Honeymoon Fund",
+      "description": "Help us create unforgettable memories on our honeymoon to the Amalfi Coast.",
+      "icon": "plane",
+      "link": "#"
+    },
+    {
+      "name": "Williams Sonoma",
+      "description": "Cookware, linens, and things that make a house a home.",
+      "icon": "gift",
+      "link": "#"
+    }
+  ]
+}

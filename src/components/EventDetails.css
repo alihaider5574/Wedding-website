@@ -1,0 +1,115 @@
+/* ========================================
+   EVENT DETAILS
+   ======================================== */
+.details__cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gap-lg);
+  margin-bottom: var(--gap-xl);
+}
+
+.details__card {
+  text-align: center;
+  padding: clamp(2rem, 4vw, 3rem);
+  background-color: var(--white);
+  border: var(--border-thin);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--duration-normal) var(--ease-elegant),
+              box-shadow var(--duration-normal) var(--ease-elegant);
+}
+
+.details__card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.details__card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold-light), var(--gold), var(--gold-light));
+}
+
+.details__card-icon {
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.details__card-label {
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+}
+
+.details__card-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-heading);
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.details__card-divider {
+  width: 40px;
+  height: 1px;
+  background: var(--gold-light);
+  margin: 1rem auto;
+}
+
+.details__card-info {
+  color: var(--text-light);
+  line-height: 1.8;
+  margin-bottom: 0.5rem;
+}
+
+.details__card-info strong {
+  color: var(--text);
+  font-weight: 400;
+  font-family: var(--font-display);
+}
+
+.details__card-dress {
+  font-family: var(--font-accent);
+  font-style: italic;
+  color: var(--text-muted);
+  margin-top: 1rem;
+  font-size: var(--fs-hero-sub);
+}
+
+.details__map {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  border: var(--border-thin);
+  margin-bottom: var(--gap-md);
+}
+
+.details__map iframe {
+  width: 100%;
+  height: 350px;
+  border: none;
+}
+
+.details__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-md);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .details__cards {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "label": "The People We Love",
+  "title": "Wedding Party",
+  "subtitle": "The extraordinary people standing beside us on our day — each one a chapter in the story of who we are",
+  "bridesmaids": [
+    {
+      "name": "Sophia Chen",
+      "role": "Maid of Honor",
+      "bio": "Isabella's best friend since college and the keeper of all her secrets.",
+      "image": "/images/gallery1.png"
+    },
+    {
+      "name": "Olivia Martinez",
+      "role": "Bridesmaid",
+      "bio": "Isabella's sister and the family's resident comedian.",
+      "image": "/images/gallery4.png"
+    },
+    {
+      "name": "Emma Thompson",
+      "role": "Bridesmaid",
+      "bio": "A childhood friend who flew across the country to be here.",
+      "image": "/images/gallery6.png"
+    }
+  ],
+  "groomsmen": [
+    {
+      "name": "James Mitchell",
+      "role": "Best Man",
+      "bio": "Alexander's brother and lifelong partner in crime.",
+      "image": "/images/gallery2.png"
+    },
+    {
+      "name": "Daniel Park",
+      "role": "Groomsman",
+      "bio": "College roommate turned business partner.",
+      "image": "/images/gallery3.png"
+    },
+    {
+      "name": "Lucas Rivera",
+      "role": "Groomsman",
+      "bio": "Alexander's oldest friend — bonded over terrible action movies.",
+      "image": "/images/gallery5.png"
+    }
+  ]
+}

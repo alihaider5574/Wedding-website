@@ -1,0 +1,43 @@
+{
+  "label": "Getting There",
+  "title": "Travel & Stay",
+  "subtitle": "Napa Valley is a destination worth savoring. We hope you'll extend your stay and enjoy everything wine country has to offer.",
+  "hotels": [
+    {
+      "name": "The Vineyard Inn",
+      "stars": 5,
+      "distance": "0.5 miles from venue",
+      "description": "A boutique hotel nestled among the vineyards. We've reserved a room block — mention \"Hartwell-Ross Wedding\" when booking.",
+      "link": "#",
+      "image": ""
+    },
+    {
+      "name": "Napa Valley Lodge",
+      "stars": 4,
+      "distance": "2 miles from venue",
+      "description": "Charming lodge with a pool and spa. Complimentary wine tasting for guests.",
+      "link": "#",
+      "image": ""
+    },
+    {
+      "name": "The Harvest Inn",
+      "stars": 4,
+      "distance": "3.5 miles from venue",
+      "description": "Cozy and affordable with beautiful garden grounds.",
+      "link": "#",
+      "image": ""
+    }
+  ],
+  "transport": [
+    "The nearest airport is SFO, approximately 1.5 hours from the venue.",
+    "Complimentary valet parking will be provided at the venue.",
+    "A shuttle will run between The Vineyard Inn and the venue from 3:30 PM to midnight.",
+    "The VINE bus offers regional transit throughout Napa Valley."
+  ],
+  "attractions": [
+    "Opus One Winery — world-class tastings just minutes away.",
+    "Oxbow Public Market — artisan food, wine, and local crafts.",
+    "Napa Valley Wine Train — a scenic rail experience.",
+    "Hot air balloon rides over the vineyards at sunrise."
+  ]
+}

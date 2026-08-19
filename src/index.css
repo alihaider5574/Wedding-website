@@ -1,0 +1,465 @@
+/* ========================================
+   WEDDING WEBSITE — DESIGN SYSTEM
+   ======================================== */
+
+/* --- CSS Custom Properties --- */
+:root {
+  /* Colors */
+  --ivory: #FAF8F5;
+  --champagne: #F3EDE4;
+  --blush: #E8D5C8;
+  --sand: #C4B5A4;
+  --text: #2C2420;
+  --text-light: #6B5E54;
+  --text-muted: #9B8E82;
+  --emerald: #2D4A3E;
+  --emerald-light: #3D6B5A;
+  --emerald-dark: #1E342B;
+  --gold: #B8956A;
+  --gold-light: #D4B896;
+  --gold-dark: #9A7B56;
+  --white: #FFFFFF;
+  --overlay: rgba(44, 36, 32, 0.45);
+  --overlay-light: rgba(44, 36, 32, 0.25);
+
+  /* Typography */
+  --font-display: 'Playfair Display', 'Georgia', serif;
+  --font-body: 'Lato', 'Helvetica Neue', sans-serif;
+  --font-accent: 'Cormorant Garamond', 'Georgia', serif;
+
+  /* Font Sizes — fluid clamp */
+  --fs-hero: clamp(3rem, 8vw, 7rem);
+  --fs-hero-sub: clamp(1rem, 2.5vw, 1.5rem);
+  --fs-section-title: clamp(2rem, 5vw, 3.5rem);
+  --fs-section-subtitle: clamp(0.85rem, 1.5vw, 1rem);
+  --fs-heading: clamp(1.5rem, 3vw, 2rem);
+  --fs-body: clamp(0.95rem, 1.2vw, 1.1rem);
+  --fs-small: clamp(0.8rem, 1vw, 0.9rem);
+  --fs-label: clamp(0.7rem, 0.9vw, 0.8rem);
+
+  /* Spacing */
+  --section-padding: clamp(4rem, 10vw, 8rem);
+  --container-max: 1200px;
+  --container-narrow: 800px;
+  --gap-sm: 0.75rem;
+  --gap-md: 1.5rem;
+  --gap-lg: 3rem;
+  --gap-xl: 5rem;
+
+  /* Borders & Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-full: 50%;
+  --border-thin: 1px solid var(--blush);
+  --border-gold: 1px solid var(--gold-light);
+
+  /* Shadows */
+  --shadow-soft: 0 4px 20px rgba(44, 36, 32, 0.06);
+  --shadow-card: 0 8px 40px rgba(44, 36, 32, 0.08);
+  --shadow-elevated: 0 16px 60px rgba(44, 36, 32, 0.12);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-elegant: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 200ms;
+  --duration-normal: 400ms;
+  --duration-slow: 700ms;
+  --duration-reveal: 1000ms;
+}
+
+/* --- Reset & Base --- */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  color: var(--text);
+  background-color: var(--ivory);
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--emerald);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+a:hover {
+  color: var(--emerald-light);
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+/* --- Utilities --- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 clamp(1.5rem, 4vw, 3rem);
+}
+
+.container--narrow {
+  max-width: var(--container-narrow);
+}
+
+.section {
+  padding: var(--section-padding) 0;
+  position: relative;
+}
+
+.section--alt {
+  background-color: var(--champagne);
+}
+
+.section-label {
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: var(--gap-sm);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-section-title);
+  font-weight: 400;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.2;
+  margin-bottom: var(--gap-md);
+}
+
+.section-subtitle {
+  font-family: var(--font-accent);
+  font-size: var(--fs-hero-sub);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--text-light);
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto var(--gap-lg);
+  line-height: 1.6;
+}
+
+/* --- Ornamental Divider --- */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: var(--gap-md) auto;
+  max-width: 300px;
+}
+
+.ornament::before,
+.ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+
+.ornament-icon {
+  color: var(--gold);
+  font-size: 1.2rem;
+  opacity: 0.8;
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2.25rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  transition: all var(--duration-normal) var(--ease-elegant);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn--primary {
+  background-color: var(--emerald);
+  color: var(--white);
+  border: 1px solid var(--emerald);
+}
+
+.btn--primary:hover {
+  background-color: var(--emerald-light);
+  border-color: var(--emerald-light);
+  color: var(--white);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.btn--outline {
+  background-color: transparent;
+  color: var(--emerald);
+  border: 1px solid var(--emerald);
+}
+
+.btn--outline:hover {
+  background-color: var(--emerald);
+  color: var(--white);
+  transform: translateY(-2px);
+}
+
+.btn--gold {
+  background-color: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+}
+
+.btn--gold:hover {
+  background-color: var(--gold);
+  color: var(--white);
+  transform: translateY(-2px);
+}
+
+.btn--white {
+  background-color: rgba(255,255,255,0.15);
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,0.4);
+  backdrop-filter: blur(10px);
+}
+
+.btn--white:hover {
+  background-color: rgba(255,255,255,0.3);
+  color: var(--white);
+  transform: translateY(-2px);
+}
+
+/* --- Scroll Reveal Animations --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity var(--duration-reveal) var(--ease-elegant),
+              transform var(--duration-reveal) var(--ease-elegant);
+}
+
+.reveal--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal--left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: opacity var(--duration-reveal) var(--ease-elegant),
+              transform var(--duration-reveal) var(--ease-elegant);
+}
+
+.reveal--left.reveal--visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal--right {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity var(--duration-reveal) var(--ease-elegant),
+              transform var(--duration-reveal) var(--ease-elegant);
+}
+
+.reveal--right.reveal--visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal--scale {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity var(--duration-reveal) var(--ease-elegant),
+              transform var(--duration-reveal) var(--ease-elegant);
+}
+
+.reveal--scale.reveal--visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Stagger children */
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--duration-slow) var(--ease-elegant),
+              transform var(--duration-slow) var(--ease-elegant);
+}
+
+.reveal-stagger.reveal--visible > *:nth-child(1) { transition-delay: 0ms; opacity: 1; transform: translateY(0); }
+.reveal-stagger.reveal--visible > *:nth-child(2) { transition-delay: 100ms; opacity: 1; transform: translateY(0); }
+.reveal-stagger.reveal--visible > *:nth-child(3) { transition-delay: 200ms; opacity: 1; transform: translateY(0); }
+.reveal-stagger.reveal--visible > *:nth-child(4) { transition-delay: 300ms; opacity: 1; transform: translateY(0); }
+.reveal-stagger.reveal--visible > *:nth-child(5) { transition-delay: 400ms; opacity: 1; transform: translateY(0); }
+.reveal-stagger.reveal--visible > *:nth-child(6) { transition-delay: 500ms; opacity: 1; transform: translateY(0); }
+.reveal-stagger.reveal--visible > *:nth-child(7) { transition-delay: 600ms; opacity: 1; transform: translateY(0); }
+.reveal-stagger.reveal--visible > *:nth-child(8) { transition-delay: 700ms; opacity: 1; transform: translateY(0); }
+
+/* --- Form Elements --- */
+.form-group {
+  margin-bottom: var(--gap-md);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 300;
+  color: var(--text);
+  background-color: var(--white);
+  border: 1px solid var(--blush);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+  outline: none;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(184, 149, 106, 0.1);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--sand);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.form-error {
+  font-size: var(--fs-small);
+  color: #c0392b;
+  margin-top: 0.25rem;
+}
+
+/* --- Card --- */
+.card {
+  background-color: var(--white);
+  border-radius: var(--radius-md);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  box-shadow: var(--shadow-soft);
+  border: var(--border-thin);
+  transition: transform var(--duration-normal) var(--ease-elegant),
+              box-shadow var(--duration-normal) var(--ease-elegant);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+/* --- Keyframe Animations --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .section {
+    padding: clamp(3rem, 8vw, 5rem) 0;
+  }
+}

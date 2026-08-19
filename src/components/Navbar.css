@@ -1,0 +1,211 @@
+/* ========================================
+   NAVBAR
+   ======================================== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 1.5rem 0;
+  transition: all var(--duration-normal) var(--ease-elegant);
+}
+
+.navbar--scrolled {
+  background-color: rgba(250, 248, 245, 0.95);
+  backdrop-filter: blur(20px);
+  padding: 0.75rem 0;
+  box-shadow: 0 1px 20px rgba(44, 36, 32, 0.06);
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 clamp(1.5rem, 4vw, 3rem);
+}
+
+.navbar__logo {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--white);
+  letter-spacing: 0.05em;
+  transition: color var(--duration-normal) var(--ease-elegant);
+}
+
+.navbar--scrolled .navbar__logo {
+  color: var(--text);
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.navbar__link {
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.85);
+  transition: color var(--duration-fast) var(--ease-out);
+  position: relative;
+}
+
+.navbar--scrolled .navbar__link {
+  color: var(--text-light);
+}
+
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: var(--gold);
+  transition: width var(--duration-normal) var(--ease-elegant);
+}
+
+.navbar__link:hover::after,
+.navbar__link--active::after {
+  width: 100%;
+}
+
+.navbar__link:hover {
+  color: var(--gold-light);
+}
+
+.navbar--scrolled .navbar__link:hover {
+  color: var(--emerald);
+}
+
+.navbar__rsvp-btn {
+  padding: 0.5rem 1.25rem;
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,0.5);
+  border-radius: var(--radius-sm);
+  transition: all var(--duration-normal) var(--ease-elegant);
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+}
+
+.navbar--scrolled .navbar__rsvp-btn {
+  color: var(--emerald);
+  border-color: var(--emerald);
+  background: transparent;
+}
+
+.navbar__rsvp-btn:hover {
+  background-color: var(--emerald);
+  color: var(--white);
+  border-color: var(--emerald);
+}
+
+/* Mobile Menu Toggle */
+.navbar__toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px;
+  z-index: 1001;
+}
+
+.navbar__toggle-bar {
+  width: 24px;
+  height: 2px;
+  background-color: var(--white);
+  transition: all var(--duration-normal) var(--ease-elegant);
+  border-radius: 2px;
+}
+
+.navbar--scrolled .navbar__toggle-bar {
+  background-color: var(--text);
+}
+
+.navbar__toggle--open .navbar__toggle-bar:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 5px);
+}
+
+.navbar__toggle--open .navbar__toggle-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar__toggle--open .navbar__toggle-bar:nth-child(3) {
+  transform: rotate(-45deg) translate(5px, -5px);
+}
+
+/* Mobile Drawer */
+.navbar__drawer {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .navbar__links {
+    display: none;
+  }
+
+  .navbar__toggle {
+    display: flex;
+  }
+
+  .navbar__drawer {
+    display: flex;
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(320px, 85vw);
+    height: 100vh;
+    background-color: var(--ivory);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    transform: translateX(100%);
+    transition: transform var(--duration-slow) var(--ease-elegant);
+    box-shadow: -10px 0 40px rgba(44, 36, 32, 0.15);
+    z-index: 999;
+  }
+
+  .navbar__drawer--open {
+    transform: translateX(0);
+  }
+
+  .navbar__drawer-link {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--text);
+    letter-spacing: 0.05em;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .navbar__drawer-link:hover {
+    color: var(--emerald);
+  }
+
+  .navbar__drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(44, 36, 32, 0.3);
+    z-index: 998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-slow) var(--ease-elegant);
+  }
+
+  .navbar__drawer-overlay--visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+}

@@ -1,0 +1,141 @@
+/* ========================================
+   OUR STORY
+   ======================================== */
+.story {
+  overflow: hidden;
+}
+
+.story__timeline {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.story__timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, var(--gold-light), var(--gold-light), transparent);
+}
+
+.story__item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4rem;
+  position: relative;
+}
+
+.story__item:last-child {
+  margin-bottom: 0;
+}
+
+.story__item--left {
+  flex-direction: row;
+}
+
+.story__item--right {
+  flex-direction: row-reverse;
+}
+
+.story__image-wrap {
+  flex: 0 0 42%;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.story__image-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(184, 149, 106, 0.2);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+.story__image {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-elegant);
+}
+
+.story__image-wrap:hover .story__image {
+  transform: scale(1.03);
+}
+
+.story__dot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  background-color: var(--gold);
+  border: 3px solid var(--ivory);
+  border-radius: var(--radius-full);
+  z-index: 2;
+  box-shadow: 0 0 0 4px rgba(184, 149, 106, 0.2);
+}
+
+.story__text {
+  flex: 0 0 42%;
+  padding: 0 2rem;
+}
+
+.story__year {
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.story__heading {
+  font-family: var(--font-display);
+  font-size: var(--fs-heading);
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
+}
+
+.story__description {
+  font-size: var(--fs-body);
+  color: var(--text-light);
+  line-height: 1.8;
+}
+
+@media (max-width: 768px) {
+  .story__timeline::before {
+    left: 20px;
+  }
+
+  .story__item {
+    flex-direction: column !important;
+    padding-left: 50px;
+    margin-bottom: 3rem;
+  }
+
+  .story__dot {
+    left: 20px;
+    top: 0;
+  }
+
+  .story__image-wrap {
+    flex: none;
+    width: 100%;
+    margin-bottom: 1.5rem;
+  }
+
+  .story__text {
+    flex: none;
+    padding: 0;
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "label": "The Celebration",
+  "title": "Event Details",
+  "subtitle": "We would be honored to have you share in the joy of our wedding day",
+  "ceremony": {
+    "label": "The Ceremony",
+    "title": "Exchange of Vows",
+    "time": "Four o'clock in the afternoon",
+    "location": "The Rose Garden",
+    "venue": "The Grand Estate",
+    "address": "1234 Vineyard Lane\nNapa Valley, CA 94558",
+    "dressCode": "Black Tie Optional"
+  },
+  "reception": {
+    "label": "The Reception",
+    "title": "Dinner & Dancing",
+    "time": "Six o'clock in the evening",
+    "location": "The Grand Ballroom",
+    "venue": "The Grand Estate",
+    "address": "1234 Vineyard Lane\nNapa Valley, CA 94558",
+    "dressCode": "Cocktail attire welcome"
+  },
+  "mapEmbed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d49715.07226863959!2d-122.32!3d38.30!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808450d8ccbb64e7%3A0x47c13fbc50e85fb9!2sNapa%2C%20CA!5e0!3m2!1sen!2sus!4v1",
+  "directionsUrl": "https://maps.google.com/?q=Napa+Valley+CA"
+}

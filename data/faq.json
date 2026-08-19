@@ -1,0 +1,39 @@
+{
+  "label": "Questions",
+  "title": "Frequently Asked",
+  "subtitle": "Everything you need to know before the big day",
+  "questions": [
+    {
+      "q": "What is the dress code?",
+      "a": "Black tie optional. We'd love for you to dress up and feel your best! The ceremony is outdoors on grass, so keep that in mind for footwear."
+    },
+    {
+      "q": "Can I bring a plus-one?",
+      "a": "Due to venue capacity, we can only accommodate guests specifically named on the invitation. If you received a \"plus one\" on your invite, you're welcome to bring a guest."
+    },
+    {
+      "q": "Are children welcome?",
+      "a": "While we love your little ones, we've decided to make this an adults-only celebration so everyone can relax and enjoy the evening."
+    },
+    {
+      "q": "Where should I park?",
+      "a": "Complimentary valet parking is available at the venue entrance. Self-parking is also available in the main lot."
+    },
+    {
+      "q": "Will the ceremony be indoors or outdoors?",
+      "a": "The ceremony will be held outdoors in The Rose Garden, weather permitting. In case of rain, we have a backup in the Glass Conservatory."
+    },
+    {
+      "q": "When is the RSVP deadline?",
+      "a": "Please respond by September 1, 2026."
+    },
+    {
+      "q": "Can I take photos during the ceremony?",
+      "a": "We kindly ask for an unplugged ceremony — put your phones away and be fully present with us. The reception is fair game!"
+    },
+    {
+      "q": "What time should I arrive?",
+      "a": "We recommend arriving by 3:30 PM. The ceremony begins promptly at 4:00 PM."
+    }
+  ]
+}

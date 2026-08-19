@@ -1,0 +1,142 @@
+/* ========================================
+   TRAVEL & ACCOMMODATION
+   ======================================== */
+.travel__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap-md);
+  margin-bottom: var(--gap-xl);
+}
+
+.travel__card {
+  background-color: var(--white);
+  border-radius: var(--radius-md);
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border: var(--border-thin);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+  transition: transform var(--duration-normal) var(--ease-elegant),
+              box-shadow var(--duration-normal) var(--ease-elegant);
+}
+
+.travel__card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.travel__card-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background-color: var(--champagne);
+  color: var(--gold);
+}
+
+.travel__card-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.travel__card-rating {
+  color: var(--gold);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+.travel__card-distance {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.travel__card-desc {
+  font-size: var(--fs-small);
+  color: var(--text-light);
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+}
+
+.travel__card-link {
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.travel__card-link:hover {
+  border-bottom-color: var(--emerald);
+}
+
+/* Transport & Attractions */
+.travel__info {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gap-lg);
+}
+
+.travel__info-section {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background-color: var(--white);
+  border-radius: var(--radius-md);
+  border: var(--border-thin);
+  box-shadow: var(--shadow-soft);
+}
+
+.travel__info-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.travel__info-title svg {
+  color: var(--gold);
+}
+
+.travel__info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.travel__info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: var(--fs-body);
+  color: var(--text-light);
+  line-height: 1.7;
+}
+
+.travel__info-item svg {
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: var(--gold-light);
+}
+
+@media (max-width: 900px) {
+  .travel__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .travel__info {
+    grid-template-columns: 1fr;
+  }
+}
