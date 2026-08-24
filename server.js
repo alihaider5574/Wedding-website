@@ -1,63 +1,84 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import multer from 'multer';
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname, extname } from 'path';
+import { v2 as cloudinary } from 'cloudinary';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
+import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { existsSync } from 'fs';
+
+import { Hero, Story, Events, Travel, Party, Gallery, Rsvp, Registry, Faq, Footer } from './models/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
-// --- Directories ---
-const DATA_DIR = join(__dirname, 'data');
-const UPLOADS_DIR = join(__dirname, 'public', 'uploads');
-const IMAGES_DIR = join(__dirname, 'public', 'images');
+// =========================================
+//  CLOUDINARY CONFIG
+// =========================================
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key:    process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
-if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
-if (!existsSync(UPLOADS_DIR)) mkdirSync(UPLOADS_DIR, { recursive: true });
+const cloudStorage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: 'wedding',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+    transformation: [{ quality: 'auto', fetch_format: 'auto' }],
+  },
+});
 
-// --- Middleware ---
+const upload = multer({
+  storage: cloudStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+});
+
+// =========================================
+//  MIDDLEWARE
+// =========================================
 app.use(cors());
 app.use(express.json());
-app.use('/uploads', express.static(UPLOADS_DIR));
-app.use('/images', express.static(IMAGES_DIR));
 
-// --- Multer (Image Uploads) ---
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
-  filename: (req, file, cb) => {
-    const unique = Date.now() + '-' + Math.round(Math.random() * 1e6);
-    cb(null, unique + extname(file.originalname));
-  },
-});
-const upload = multer({
-  storage,
-  fileFilter: (req, file, cb) => {
-    const allowed = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
-    cb(null, allowed.includes(extname(file.originalname).toLowerCase()));
-  },
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-});
-
-// --- JSON DB Helpers ---
-function readData(filename) {
-  const filepath = join(DATA_DIR, filename);
-  if (!existsSync(filepath)) return null;
-  try { return JSON.parse(readFileSync(filepath, 'utf-8')); } catch { return null; }
+// Serve static images from public/images (for default/local images)
+const IMAGES_DIR = join(__dirname, 'public', 'images');
+if (existsSync(IMAGES_DIR)) {
+  app.use('/images', express.static(IMAGES_DIR));
 }
 
-function writeData(filename, data) {
-  writeFileSync(join(DATA_DIR, filename), JSON.stringify(data, null, 2));
+// Serve uploads folder (legacy support)
+const UPLOADS_DIR = join(__dirname, 'public', 'uploads');
+if (existsSync(UPLOADS_DIR)) {
+  app.use('/uploads', express.static(UPLOADS_DIR));
 }
 
-function ensureData(filename, defaults) {
-  if (!readData(filename)) writeData(filename, defaults);
+// =========================================
+//  MONGODB CONNECTION
+// =========================================
+async function connectDB() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    console.error('❌ MONGODB_URI is not set. Please check your .env file.');
+    process.exit(1);
+  }
+  try {
+    await mongoose.connect(uri);
+    console.log('✅ Connected to MongoDB Atlas');
+  } catch (err) {
+    console.error('❌ MongoDB connection failed:', err.message);
+    process.exit(1);
+  }
 }
 
-// --- Initialize Default Data ---
+// =========================================
+//  SEED DEFAULTS (if collections are empty)
+// =========================================
 const DEFAULTS = {
-  'hero.json': {
+  hero: {
     preTitle: 'Together with their families',
     name1: 'Alexander',
     name2: 'Isabella',
@@ -66,7 +87,7 @@ const DEFAULTS = {
     ctaText: 'Kindly Respond',
     heroImage: '/images/hero.png',
   },
-  'story.json': {
+  story: {
     label: 'Our Journey',
     title: 'Our Story',
     subtitle: 'Every love story is beautiful, but ours is our favorite — a winding path of laughter, quiet moments, and the kind of knowing that settles deep in your bones.',
@@ -77,7 +98,7 @@ const DEFAULTS = {
       { year: 'June 2025', title: 'The Proposal', description: 'He planned a quiet weekend at the coast. At sunset, with the waves below and the sky burning gold, he knelt down. She laughed, then cried, then said yes before he could finish asking.', image: '/images/gallery6.png' },
     ],
   },
-  'events.json': {
+  events: {
     label: 'The Celebration',
     title: 'Event Details',
     subtitle: 'We would be honored to have you share in the joy of our wedding day',
@@ -102,7 +123,7 @@ const DEFAULTS = {
     mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d49715.07226863959!2d-122.32!3d38.30!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808450d8ccbb64e7%3A0x47c13fbc50e85fb9!2sNapa%2C%20CA!5e0!3m2!1sen!2sus!4v1',
     directionsUrl: 'https://maps.google.com/?q=Napa+Valley+CA',
   },
-  'travel.json': {
+  travel: {
     label: 'Getting There',
     title: 'Travel & Stay',
     subtitle: 'Napa Valley is a destination worth savoring. We hope you\'ll extend your stay and enjoy everything wine country has to offer.',
@@ -124,7 +145,7 @@ const DEFAULTS = {
       'Hot air balloon rides over the vineyards at sunrise.',
     ],
   },
-  'party.json': {
+  party: {
     label: 'The People We Love',
     title: 'Wedding Party',
     subtitle: 'The extraordinary people standing beside us on our day — each one a chapter in the story of who we are',
@@ -139,7 +160,7 @@ const DEFAULTS = {
       { name: 'Lucas Rivera', role: 'Groomsman', bio: 'Alexander\'s oldest friend — bonded over terrible action movies.', image: '/images/gallery5.png' },
     ],
   },
-  'gallery.json': {
+  gallery: {
     label: 'Captured Moments',
     title: 'Gallery',
     subtitle: 'A glimpse of the moments, details, and places that make our story beautiful',
@@ -153,8 +174,7 @@ const DEFAULTS = {
       { src: '/images/gallery6.png', alt: 'Wedding rings on velvet box' },
     ],
   },
-  'rsvp.json': [],
-  'registry.json': {
+  registry: {
     label: 'With Gratitude',
     title: 'Registry',
     note: 'Your presence at our wedding is the greatest gift of all. But if you\'d like to honor us with something more, we\'ve curated a few registries below.',
@@ -164,7 +184,7 @@ const DEFAULTS = {
       { name: 'Williams Sonoma', description: 'Cookware, linens, and things that make a house a home.', icon: 'gift', link: '#' },
     ],
   },
-  'faq.json': {
+  faq: {
     label: 'Questions',
     title: 'Frequently Asked',
     subtitle: 'Everything you need to know before the big day',
@@ -179,7 +199,7 @@ const DEFAULTS = {
       { q: 'What time should I arrive?', a: 'We recommend arriving by 3:30 PM. The ceremony begins promptly at 4:00 PM.' },
     ],
   },
-  'footer.json': {
+  footer: {
     monogram: 'A & I',
     hashtag: '#AlexanderAndIsabella',
     contactEmail: 'wedding@alexanderandisabella.com',
@@ -189,17 +209,51 @@ const DEFAULTS = {
   },
 };
 
-// Initialize all data files with defaults
-Object.entries(DEFAULTS).forEach(([file, data]) => ensureData(file, data));
+async function seedIfEmpty() {
+  const models = [
+    { model: Hero, key: 'hero' },
+    { model: Story, key: 'story' },
+    { model: Events, key: 'events' },
+    { model: Travel, key: 'travel' },
+    { model: Party, key: 'party' },
+    { model: Gallery, key: 'gallery' },
+    { model: Registry, key: 'registry' },
+    { model: Faq, key: 'faq' },
+    { model: Footer, key: 'footer' },
+  ];
+
+  for (const { model, key } of models) {
+    const count = await model.countDocuments();
+    if (count === 0) {
+      await model.create(DEFAULTS[key]);
+      console.log(`  🌱 Seeded ${key}`);
+    }
+  }
+  console.log('✅ Database seed check complete');
+}
+
+// =========================================
+//  HELPER: Strip Mongoose metadata for clean API responses
+// =========================================
+function clean(doc) {
+  if (!doc) return null;
+  const obj = doc.toObject();
+  delete obj._id;
+  delete obj.__v;
+  delete obj.createdAt;
+  delete obj.updatedAt;
+  return obj;
+}
 
 // =========================================
 //  ROOT — API Overview
 // =========================================
-app.get('/', (req, res) => {
+app.get('/api', (req, res) => {
   res.json({
     name: '💒 Wedding Website — Full Backend API',
     status: 'Running',
-    frontend: 'http://localhost:5173',
+    database: 'MongoDB Atlas',
+    images: 'Cloudinary',
     sections: {
       hero:     { get: 'GET /api/hero',     update: 'PUT /api/hero',     upload: 'POST /api/hero/image' },
       story:    { get: 'GET /api/story',    update: 'PUT /api/story',    upload: 'POST /api/story/image' },
@@ -212,7 +266,7 @@ app.get('/', (req, res) => {
       faq:      { get: 'GET /api/faq',      update: 'PUT /api/faq' },
       footer:   { get: 'GET /api/footer',   update: 'PUT /api/footer' },
     },
-    upload: 'POST /api/upload — General image upload',
+    upload: 'POST /api/upload — General image upload (Cloudinary)',
   });
 });
 
@@ -221,7 +275,7 @@ app.get('/', (req, res) => {
 // =========================================
 app.post('/api/upload', upload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, error: 'No image uploaded' });
-  const imageUrl = `/uploads/${req.file.filename}`;
+  const imageUrl = req.file.path; // Cloudinary URL
   console.log(`📸 Image uploaded: ${imageUrl}`);
   res.json({ success: true, url: imageUrl, filename: req.file.filename });
 });
@@ -229,53 +283,57 @@ app.post('/api/upload', upload.single('image'), (req, res) => {
 // =========================================
 //  1. HERO
 // =========================================
-app.get('/api/hero', (req, res) => {
-  res.json({ success: true, data: readData('hero.json') });
+app.get('/api/hero', async (req, res) => {
+  const doc = await Hero.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/hero', (req, res) => {
-  const current = readData('hero.json');
-  const updated = { ...current, ...req.body };
-  writeData('hero.json', updated);
+app.put('/api/hero', async (req, res) => {
+  const doc = await Hero.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'Hero not found' });
+  Object.assign(doc, req.body);
+  await doc.save();
   console.log('✅ Hero updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.post('/api/hero/image', upload.single('image'), (req, res) => {
+app.post('/api/hero/image', upload.single('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, error: 'No image uploaded' });
-  const imageUrl = `/uploads/${req.file.filename}`;
-  const current = readData('hero.json');
-  current.heroImage = imageUrl;
-  writeData('hero.json', current);
+  const imageUrl = req.file.path;
+  const doc = await Hero.findOne();
+  doc.heroImage = imageUrl;
+  await doc.save();
   console.log(`✅ Hero image updated: ${imageUrl}`);
-  res.json({ success: true, url: imageUrl, data: current });
+  res.json({ success: true, url: imageUrl, data: clean(doc) });
 });
 
 // =========================================
 //  2. OUR STORY
 // =========================================
-app.get('/api/story', (req, res) => {
-  res.json({ success: true, data: readData('story.json') });
+app.get('/api/story', async (req, res) => {
+  const doc = await Story.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/story', (req, res) => {
-  const current = readData('story.json');
-  const updated = { ...current, ...req.body };
-  writeData('story.json', updated);
+app.put('/api/story', async (req, res) => {
+  const doc = await Story.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'Story not found' });
+  Object.assign(doc, req.body);
+  await doc.save();
   console.log('✅ Story updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
-// Upload image for a specific milestone
-app.post('/api/story/image', upload.single('image'), (req, res) => {
+app.post('/api/story/image', upload.single('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, error: 'No image uploaded' });
-  const imageUrl = `/uploads/${req.file.filename}`;
+  const imageUrl = req.file.path;
   const milestoneIndex = parseInt(req.body.milestoneIndex);
   if (!isNaN(milestoneIndex)) {
-    const current = readData('story.json');
-    if (current.milestones[milestoneIndex]) {
-      current.milestones[milestoneIndex].image = imageUrl;
-      writeData('story.json', current);
+    const doc = await Story.findOne();
+    if (doc.milestones[milestoneIndex]) {
+      doc.milestones[milestoneIndex].image = imageUrl;
+      doc.markModified('milestones');
+      await doc.save();
     }
   }
   console.log(`✅ Story image uploaded: ${imageUrl}`);
@@ -285,59 +343,72 @@ app.post('/api/story/image', upload.single('image'), (req, res) => {
 // =========================================
 //  3. EVENT DETAILS
 // =========================================
-app.get('/api/events', (req, res) => {
-  res.json({ success: true, data: readData('events.json') });
+app.get('/api/events', async (req, res) => {
+  const doc = await Events.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/events', (req, res) => {
-  const current = readData('events.json');
-  const updated = { ...current, ...req.body };
-  writeData('events.json', updated);
+app.put('/api/events', async (req, res) => {
+  const doc = await Events.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'Events not found' });
+  Object.assign(doc, req.body);
+  doc.markModified('ceremony');
+  doc.markModified('reception');
+  await doc.save();
   console.log('✅ Events updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
 // =========================================
 //  4. TRAVEL & ACCOMMODATION
 // =========================================
-app.get('/api/travel', (req, res) => {
-  res.json({ success: true, data: readData('travel.json') });
+app.get('/api/travel', async (req, res) => {
+  const doc = await Travel.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/travel', (req, res) => {
-  const current = readData('travel.json');
-  const updated = { ...current, ...req.body };
-  writeData('travel.json', updated);
+app.put('/api/travel', async (req, res) => {
+  const doc = await Travel.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'Travel not found' });
+  Object.assign(doc, req.body);
+  doc.markModified('hotels');
+  doc.markModified('transport');
+  doc.markModified('attractions');
+  await doc.save();
   console.log('✅ Travel updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
 // =========================================
 //  5. WEDDING PARTY
 // =========================================
-app.get('/api/party', (req, res) => {
-  res.json({ success: true, data: readData('party.json') });
+app.get('/api/party', async (req, res) => {
+  const doc = await Party.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/party', (req, res) => {
-  const current = readData('party.json');
-  const updated = { ...current, ...req.body };
-  writeData('party.json', updated);
+app.put('/api/party', async (req, res) => {
+  const doc = await Party.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'Party not found' });
+  Object.assign(doc, req.body);
+  doc.markModified('bridesmaids');
+  doc.markModified('groomsmen');
+  await doc.save();
   console.log('✅ Wedding party updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
-// Upload image for a party member
-app.post('/api/party/image', upload.single('image'), (req, res) => {
+app.post('/api/party/image', upload.single('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, error: 'No image uploaded' });
-  const imageUrl = `/uploads/${req.file.filename}`;
-  const { side, index } = req.body; // side: 'bridesmaids' or 'groomsmen'
+  const imageUrl = req.file.path;
+  const { side, index } = req.body;
   const idx = parseInt(index);
   if (side && !isNaN(idx)) {
-    const current = readData('party.json');
-    if (current[side] && current[side][idx]) {
-      current[side][idx].image = imageUrl;
-      writeData('party.json', current);
+    const doc = await Party.findOne();
+    if (doc[side] && doc[side][idx]) {
+      doc[side][idx].image = imageUrl;
+      doc.markModified(side);
+      await doc.save();
     }
   }
   console.log(`✅ Party member image uploaded: ${imageUrl}`);
@@ -347,39 +418,42 @@ app.post('/api/party/image', upload.single('image'), (req, res) => {
 // =========================================
 //  6. GALLERY
 // =========================================
-app.get('/api/gallery', (req, res) => {
-  res.json({ success: true, data: readData('gallery.json') });
+app.get('/api/gallery', async (req, res) => {
+  const doc = await Gallery.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/gallery', (req, res) => {
-  const current = readData('gallery.json');
-  const updated = { ...current, ...req.body };
-  writeData('gallery.json', updated);
+app.put('/api/gallery', async (req, res) => {
+  const doc = await Gallery.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'Gallery not found' });
+  Object.assign(doc, req.body);
+  doc.markModified('photos');
+  await doc.save();
   console.log('✅ Gallery updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
-// Upload a new gallery photo
-app.post('/api/gallery/upload', upload.single('image'), (req, res) => {
+app.post('/api/gallery/upload', upload.single('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, error: 'No image uploaded' });
-  const imageUrl = `/uploads/${req.file.filename}`;
+  const imageUrl = req.file.path;
   const alt = req.body.alt || 'Wedding photo';
-  const current = readData('gallery.json');
-  current.photos.push({ src: imageUrl, alt });
-  writeData('gallery.json', current);
+  const doc = await Gallery.findOne();
+  doc.photos.push({ src: imageUrl, alt });
+  doc.markModified('photos');
+  await doc.save();
   console.log(`✅ Gallery photo added: ${imageUrl}`);
-  res.json({ success: true, url: imageUrl, data: current });
+  res.json({ success: true, url: imageUrl, data: clean(doc) });
 });
 
-// Delete a gallery photo by index
-app.delete('/api/gallery/:index', (req, res) => {
+app.delete('/api/gallery/:index', async (req, res) => {
   const idx = parseInt(req.params.index);
-  const current = readData('gallery.json');
-  if (current.photos[idx]) {
-    current.photos.splice(idx, 1);
-    writeData('gallery.json', current);
+  const doc = await Gallery.findOne();
+  if (doc.photos[idx]) {
+    doc.photos.splice(idx, 1);
+    doc.markModified('photos');
+    await doc.save();
     console.log(`✅ Gallery photo removed at index ${idx}`);
-    res.json({ success: true, data: current });
+    res.json({ success: true, data: clean(doc) });
   } else {
     res.status(404).json({ success: false, error: 'Photo not found' });
   }
@@ -388,19 +462,22 @@ app.delete('/api/gallery/:index', (req, res) => {
 // =========================================
 //  7. RSVP
 // =========================================
-app.get('/api/rsvp', (req, res) => {
-  const responses = readData('rsvp.json') || [];
+app.get('/api/rsvp', async (req, res) => {
+  const responses = await Rsvp.find().lean();
   const attending = responses.filter(r => r.attendance === 'yes');
   const declined = responses.filter(r => r.attendance === 'no');
   const totalGuests = attending.reduce((sum, r) => sum + parseInt(r.guestCount || '1'), 0);
   res.json({
     success: true,
     summary: { total: responses.length, attending: attending.length, declined: declined.length, totalGuests },
-    responses,
+    responses: responses.map(r => {
+      const { _id, __v, createdAt, updatedAt, ...rest } = r;
+      return { id: _id, ...rest };
+    }),
   });
 });
 
-app.post('/api/rsvp', (req, res) => {
+app.post('/api/rsvp', async (req, res) => {
   const { name, email, attendance, guestCount, meal, songRequest, notes } = req.body;
   const errors = {};
   if (!name || !name.trim()) errors.name = 'Name is required';
@@ -410,23 +487,23 @@ app.post('/api/rsvp', (req, res) => {
   if (attendance === 'yes' && !meal) errors.meal = 'Meal preference required';
   if (Object.keys(errors).length > 0) return res.status(400).json({ success: false, errors });
 
-  const responses = readData('rsvp.json') || [];
-  const entry = {
-    id: Date.now(), name: name.trim(), email: email.trim(), attendance,
+  const entry = await Rsvp.create({
+    name: name.trim(),
+    email: email.trim(),
+    attendance,
     guestCount: attendance === 'yes' ? (guestCount || '1') : '0',
     meal: attendance === 'yes' ? meal : null,
     songRequest: songRequest?.trim() || null,
     notes: notes?.trim() || null,
     submittedAt: new Date().toISOString(),
-  };
-  responses.push(entry);
-  writeData('rsvp.json', responses);
+  });
+
   console.log(`✨ RSVP: ${entry.name} — ${attendance === 'yes' ? 'Attending' : 'Declined'}`);
-  res.status(201).json({ success: true, message: `Thank you, ${entry.name}!`, data: entry });
+  res.status(201).json({ success: true, message: `Thank you, ${entry.name}!`, data: { id: entry._id, ...entry.toObject() } });
 });
 
-app.get('/api/rsvp/stats', (req, res) => {
-  const responses = readData('rsvp.json') || [];
+app.get('/api/rsvp/stats', async (req, res) => {
+  const responses = await Rsvp.find().lean();
   const attending = responses.filter(r => r.attendance === 'yes');
   const mealCounts = {};
   attending.forEach(r => { if (r.meal) mealCounts[r.meal] = (mealCounts[r.meal] || 0) + 1; });
@@ -443,103 +520,96 @@ app.get('/api/rsvp/stats', (req, res) => {
   });
 });
 
-// Delete an RSVP
-app.delete('/api/rsvp/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  const responses = readData('rsvp.json') || [];
-  const filtered = responses.filter(r => r.id !== id);
-  writeData('rsvp.json', filtered);
-  res.json({ success: true, deleted: id });
+app.delete('/api/rsvp/:id', async (req, res) => {
+  await Rsvp.findByIdAndDelete(req.params.id);
+  res.json({ success: true, deleted: req.params.id });
 });
 
 // =========================================
 //  8. REGISTRY
 // =========================================
-app.get('/api/registry', (req, res) => {
-  res.json({ success: true, data: readData('registry.json') });
+app.get('/api/registry', async (req, res) => {
+  const doc = await Registry.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/registry', (req, res) => {
-  const current = readData('registry.json');
-  const updated = { ...current, ...req.body };
-  writeData('registry.json', updated);
+app.put('/api/registry', async (req, res) => {
+  const doc = await Registry.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'Registry not found' });
+  Object.assign(doc, req.body);
+  doc.markModified('registries');
+  await doc.save();
   console.log('✅ Registry updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
 // =========================================
 //  9. FAQ
 // =========================================
-app.get('/api/faq', (req, res) => {
-  res.json({ success: true, data: readData('faq.json') });
+app.get('/api/faq', async (req, res) => {
+  const doc = await Faq.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/faq', (req, res) => {
-  const current = readData('faq.json');
-  const updated = { ...current, ...req.body };
-  writeData('faq.json', updated);
+app.put('/api/faq', async (req, res) => {
+  const doc = await Faq.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'FAQ not found' });
+  Object.assign(doc, req.body);
+  doc.markModified('questions');
+  await doc.save();
   console.log('✅ FAQ updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
 // =========================================
 //  10. FOOTER
 // =========================================
-app.get('/api/footer', (req, res) => {
-  res.json({ success: true, data: readData('footer.json') });
+app.get('/api/footer', async (req, res) => {
+  const doc = await Footer.findOne();
+  res.json({ success: true, data: clean(doc) });
 });
 
-app.put('/api/footer', (req, res) => {
-  const current = readData('footer.json');
-  const updated = { ...current, ...req.body };
-  writeData('footer.json', updated);
+app.put('/api/footer', async (req, res) => {
+  const doc = await Footer.findOne();
+  if (!doc) return res.status(404).json({ success: false, error: 'Footer not found' });
+  Object.assign(doc, req.body);
+  await doc.save();
   console.log('✅ Footer updated');
-  res.json({ success: true, data: updated });
+  res.json({ success: true, data: clean(doc) });
 });
 
 // =========================================
-//  START SERVER
+//  SERVE FRONTEND (Production)
 // =========================================
-app.listen(PORT, () => {
-  console.log(`\n🎉 Wedding Backend running at http://localhost:${PORT}`);
-  console.log(`\n📋 API Endpoints:`);
-  console.log(`   GET  /                    — API overview`);
-  console.log(`   POST /api/upload          — Upload any image`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/hero            — Get hero data`);
-  console.log(`   PUT  /api/hero            — Update hero data`);
-  console.log(`   POST /api/hero/image      — Upload hero image`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/story           — Get story data`);
-  console.log(`   PUT  /api/story           — Update story data`);
-  console.log(`   POST /api/story/image     — Upload story image`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/events          — Get event details`);
-  console.log(`   PUT  /api/events          — Update event details`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/travel          — Get travel info`);
-  console.log(`   PUT  /api/travel          — Update travel info`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/party           — Get wedding party`);
-  console.log(`   PUT  /api/party           — Update wedding party`);
-  console.log(`   POST /api/party/image     — Upload member photo`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/gallery         — Get gallery`);
-  console.log(`   PUT  /api/gallery         — Update gallery`);
-  console.log(`   POST /api/gallery/upload  — Upload gallery photo`);
-  console.log(`   DEL  /api/gallery/:index  — Remove gallery photo`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/rsvp            — Get all RSVPs`);
-  console.log(`   POST /api/rsvp            — Submit RSVP`);
-  console.log(`   GET  /api/rsvp/stats      — RSVP statistics`);
-  console.log(`   DEL  /api/rsvp/:id        — Delete an RSVP`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/registry        — Get registry`);
-  console.log(`   PUT  /api/registry        — Update registry`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/faq             — Get FAQ`);
-  console.log(`   PUT  /api/faq             — Update FAQ`);
-  console.log(`   ---`);
-  console.log(`   GET  /api/footer          — Get footer`);
-  console.log(`   PUT  /api/footer          — Update footer\n`);
-});
+const distPath = join(__dirname, 'dist');
+if (existsSync(distPath)) {
+  app.use(express.static(distPath));
+
+  // SPA catch-all — must be AFTER all API routes
+  app.get('*', (req, res) => {
+    res.sendFile(join(distPath, 'index.html'));
+  });
+}
+
+// =========================================
+//  START
+// =========================================
+connectDB()
+  .then(() => seedIfEmpty())
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`\n🎉 Wedding Backend running at http://localhost:${PORT}`);
+      console.log(`   Database: MongoDB Atlas`);
+      console.log(`   Images: Cloudinary`);
+      if (existsSync(distPath)) {
+        console.log(`   Frontend: Serving from dist/`);
+      } else {
+        console.log(`   Frontend: Run 'npm run dev' for Vite dev server`);
+      }
+      console.log('');
+    });
+  })
+  .catch((err) => {
+    console.error('❌ Failed to start server:', err);
+    process.exit(1);
+  });

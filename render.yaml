@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: wedding-website
+    runtime: node
+    repo: https://github.com/alihaider5574/Wedding-website.git
+    branch: main
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: node server.js
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: ADMIN_PIN
+        value: wedding2026
+      - key: NODE_ENV
+        value: production
