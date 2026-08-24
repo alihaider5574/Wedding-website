@@ -12,6 +12,7 @@ const PORT = 3001;
 // --- Directories ---
 const DATA_DIR = join(__dirname, 'data');
 const UPLOADS_DIR = join(__dirname, 'public', 'uploads');
+const IMAGES_DIR = join(__dirname, 'public', 'images');
 
 if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
 if (!existsSync(UPLOADS_DIR)) mkdirSync(UPLOADS_DIR, { recursive: true });
@@ -20,6 +21,7 @@ if (!existsSync(UPLOADS_DIR)) mkdirSync(UPLOADS_DIR, { recursive: true });
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(UPLOADS_DIR));
+app.use('/images', express.static(IMAGES_DIR));
 
 // --- Multer (Image Uploads) ---
 const storage = multer.diskStorage({
