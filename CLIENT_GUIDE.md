@@ -13,6 +13,32 @@ This project is a **modern, full-stack luxury wedding platform** featuring:
 
 ---
 
+## 🔒 Private Items & Confidentiality Notice
+
+> [!IMPORTANT]
+> The following credentials and data items are **private & confidential**. They must be kept secure and never shared publicly.
+
+### 1. 🔑 Admin Panel Access Passkey
+- **URL**: `https://<your-domain>.vercel.app/admin`
+- **Default Passkey**: `wedding2026`
+- **Purpose**: Grants full administrative access to edit website content, upload photos, and view guest RSVP data.
+- **How to Change**: Update the `ADMIN_PIN` environment variable in your Vercel Project Settings.
+
+### 2. 🛡️ Secret Environment Variables (`.env`)
+The following environment variables contain sensitive connection keys and must remain secret:
+- `DATABASE_URL`: Connection string to your private Neon PostgreSQL database containing guest records.
+- `CLOUDINARY_API_KEY` & `CLOUDINARY_API_SECRET`: API access keys for your cloud image storage.
+- `ADMIN_PIN`: Secret passkey for admin dashboard login.
+
+> [!CAUTION]
+> The `.env` file is included in `.gitignore` and **must never be committed to public GitHub repositories**. Always manage these keys securely inside Vercel's Environment Variables panel.
+
+### 3. 📋 Private Guest RSVP Data
+- All submitted guest RSVPs (Names, Emails, Meal Preferences, Song Requests, Notes, and Guest Counts) are private to the couple.
+- RSVP data is stored securely in Neon PostgreSQL and is accessible only through the passkey-protected `/admin` dashboard.
+
+---
+
 ## 🚀 1. How to Open the Project in Antigravity
 
 **Antigravity** is your AI pair programming agentic IDE. Here is how to open and manage this project:
@@ -155,7 +181,8 @@ When delivering this project to your client, send them this summary:
 1. **Website URL**: `https://<your-app>.vercel.app/`
 2. **Admin Dashboard URL**: `https://<your-app>.vercel.app/admin`
 3. **Admin Passkey**: `wedding2026` *(Can be updated in Vercel Environment Variables `ADMIN_PIN`)*
-4. **Features Ready for Use**:
+4. **Private Credentials**: Detailed in Section 🔒 **Private Items & Confidentiality Notice**.
+5. **Features Ready for Use**:
    - Live Countdown timer updates automatically.
    - Guests can fill out RSVP form; responses appear instantly in `/admin` under the **RSVP** tab.
    - Photos can be uploaded directly in `/admin` under **Gallery**, **Hero**, **Story**, or **Party** tabs.
