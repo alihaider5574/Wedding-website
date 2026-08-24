@@ -1,24 +1,17 @@
 /**
- * seed.js — One-time script to upload local images to Cloudinary
- * and seed MongoDB Atlas with default data + Cloudinary URLs.
+ * seed.js — Upload local images to Cloudinary + seed Neon PostgreSQL
  *
  * Usage:
- *   1. Fill in your .env file with MONGODB_URI and Cloudinary credentials
+ *   1. Fill in your .env file
  *   2. Run: node seed.js
- *   3. This will upload all images from public/images/ to Cloudinary
- *      and insert default data into MongoDB with the Cloudinary URLs
- *
- * ⚠️ Only run this once! It will skip seeding if data already exists.
  */
 
 import 'dotenv/config';
-import mongoose from 'mongoose';
 import { v2 as cloudinary } from 'cloudinary';
 import { readdirSync } from 'fs';
 import { join, dirname, basename, extname } from 'path';
 import { fileURLToPath } from 'url';
-
-import { Hero, Story, Events, Travel, Party, Gallery, Rsvp, Registry, Faq, Footer } from './models/index.js';
+import { initDB, upsertSection, getSection, pool } from './db.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -40,7 +33,7 @@ async function uploadImages() {
 
   console.log(`\n📸 Uploading ${files.length} images to Cloudinary...\n`);
 
-  const urlMap = {}; // maps "/images/filename.png" -> cloudinary URL
+  const urlMap = {};
 
   for (const file of files) {
     const localPath = join(imagesDir, file);
@@ -51,13 +44,11 @@ async function uploadImages() {
         public_id: publicId,
         overwrite: true,
         resource_type: 'image',
-        transformation: [{ quality: 'auto', fetch_format: 'auto' }],
       });
       urlMap[`/images/${file}`] = result.secure_url;
       console.log(`  ✅ ${file} → ${result.secure_url}`);
     } catch (err) {
       console.error(`  ❌ Failed to upload ${file}:`, err.message);
-      // Fall back to local path
       urlMap[`/images/${file}`] = `/images/${file}`;
     }
   }
@@ -66,19 +57,15 @@ async function uploadImages() {
 }
 
 // =========================================
-//  2. Replace local image paths with Cloudinary URLs
+//  2. Replace local paths with Cloudinary URLs
 // =========================================
-function replaceImageUrls(obj, urlMap) {
-  if (typeof obj === 'string') {
-    return urlMap[obj] || obj;
-  }
-  if (Array.isArray(obj)) {
-    return obj.map(item => replaceImageUrls(item, urlMap));
-  }
+function replaceUrls(obj, urlMap) {
+  if (typeof obj === 'string') return urlMap[obj] || obj;
+  if (Array.isArray(obj)) return obj.map(item => replaceUrls(item, urlMap));
   if (obj && typeof obj === 'object') {
     const result = {};
     for (const [key, val] of Object.entries(obj)) {
-      result[key] = replaceImageUrls(val, urlMap);
+      result[key] = replaceUrls(val, urlMap);
     }
     return result;
   }
@@ -86,54 +73,81 @@ function replaceImageUrls(obj, urlMap) {
 }
 
 // =========================================
-//  3. Seed MongoDB
+//  3. Seed data
 // =========================================
 async function seed() {
-  // Connect to MongoDB
-  const uri = process.env.MONGODB_URI;
-  if (!uri || uri.includes('<username>')) {
-    console.error('❌ Please set MONGODB_URI in your .env file first!');
+  if (!process.env.DATABASE_URL) {
+    console.error('❌ DATABASE_URL not set in .env!');
     process.exit(1);
   }
-
   if (!process.env.CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME === 'your_cloud_name') {
-    console.error('❌ Please set Cloudinary credentials in your .env file first!');
+    console.error('❌ Cloudinary credentials not set in .env!');
     process.exit(1);
   }
 
-  console.log('🔗 Connecting to MongoDB Atlas...');
-  await mongoose.connect(uri);
-  console.log('✅ Connected!\n');
+  console.log('🔗 Connecting to Neon PostgreSQL...');
+  await initDB();
+  console.log('');
 
-  // Upload images first
+  // Upload images
   const urlMap = await uploadImages();
-  console.log(`\n📦 Image URL mapping complete (${Object.keys(urlMap).length} images)\n`);
+  console.log(`\n📦 Image mapping complete (${Object.keys(urlMap).length} images)\n`);
 
-  // Default data (same as server.js defaults)
+  // Default data
   const DEFAULTS = {
     hero: {
       preTitle: 'Together with their families',
-      name1: 'Alexander',
-      name2: 'Isabella',
+      name1: 'Alexander', name2: 'Isabella',
       weddingDate: '2026-10-18T16:00:00',
       venue: 'The Grand Estate, Napa Valley',
       ctaText: 'Kindly Respond',
       heroImage: '/images/hero.png',
     },
     story: {
-      label: 'Our Journey',
-      title: 'Our Story',
+      label: 'Our Journey', title: 'Our Story',
       subtitle: 'Every love story is beautiful, but ours is our favorite — a winding path of laughter, quiet moments, and the kind of knowing that settles deep in your bones.',
       milestones: [
-        { year: 'Summer 2019', title: 'How We Met', description: 'A mutual friend\'s rooftop dinner party in the city.', image: '/images/gallery4.png' },
-        { year: 'Spring 2020', title: 'The First "I Love You"', description: 'During a Sunday morning hike through the redwoods.', image: '/images/gallery1.png' },
-        { year: 'December 2022', title: 'Moving In Together', description: 'A tiny apartment with creaky floors and a kitchen barely big enough for two.', image: '/images/gallery3.png' },
-        { year: 'June 2025', title: 'The Proposal', description: 'At sunset, with the waves below and the sky burning gold.', image: '/images/gallery6.png' },
+        { year: 'Summer 2019', title: 'How We Met', description: 'A mutual friend\'s rooftop dinner party in the city. She wore a yellow sundress; he couldn\'t stop telling terrible jokes. By dessert, they\'d exchanged numbers and the promise of "getting coffee sometime."', image: '/images/gallery4.png' },
+        { year: 'Spring 2020', title: 'The First "I Love You"', description: 'During a Sunday morning hike through the redwoods, fog still clinging to the treetops. He said it first — halfway up the trail, slightly out of breath, completely certain.', image: '/images/gallery1.png' },
+        { year: 'December 2022', title: 'Moving In Together', description: 'A tiny apartment with creaky floors and a kitchen barely big enough for two. They painted the walls on a whim, argued over bookshelves, and learned that love is also patience.', image: '/images/gallery3.png' },
+        { year: 'June 2025', title: 'The Proposal', description: 'He planned a quiet weekend at the coast. At sunset, with the waves below and the sky burning gold, he knelt down. She laughed, then cried, then said yes before he could finish asking.', image: '/images/gallery6.png' },
+      ],
+    },
+    events: {
+      label: 'The Celebration', title: 'Event Details',
+      subtitle: 'We would be honored to have you share in the joy of our wedding day',
+      ceremony: { label: 'The Ceremony', title: 'Exchange of Vows', time: 'Four o\'clock in the afternoon', location: 'The Rose Garden', venue: 'The Grand Estate', address: '1234 Vineyard Lane\nNapa Valley, CA 94558', dressCode: 'Black Tie Optional' },
+      reception: { label: 'The Reception', title: 'Dinner & Dancing', time: 'Six o\'clock in the evening', location: 'The Grand Ballroom', venue: 'The Grand Estate', address: '1234 Vineyard Lane\nNapa Valley, CA 94558', dressCode: 'Cocktail attire welcome' },
+      mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d49715.07226863959!2d-122.32!3d38.30!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808450d8ccbb64e7%3A0x47c13fbc50e85fb9!2sNapa%2C%20CA!5e0!3m2!1sen!2sus!4v1',
+      directionsUrl: 'https://maps.google.com/?q=Napa+Valley+CA',
+    },
+    travel: {
+      label: 'Getting There', title: 'Travel & Stay',
+      subtitle: 'Napa Valley is a destination worth savoring. We hope you\'ll extend your stay and enjoy everything wine country has to offer.',
+      hotels: [
+        { name: 'The Vineyard Inn', stars: 5, distance: '0.5 miles from venue', description: 'A boutique hotel nestled among the vineyards.', link: '#', image: '' },
+        { name: 'Napa Valley Lodge', stars: 4, distance: '2 miles from venue', description: 'Charming lodge with a pool and spa.', link: '#', image: '' },
+        { name: 'The Harvest Inn', stars: 4, distance: '3.5 miles from venue', description: 'Cozy and affordable with beautiful garden grounds.', link: '#', image: '' },
+      ],
+      transport: ['The nearest airport is SFO, approximately 1.5 hours from the venue.', 'Complimentary valet parking will be provided at the venue.', 'A shuttle will run between The Vineyard Inn and the venue from 3:30 PM to midnight.', 'The VINE bus offers regional transit throughout Napa Valley.'],
+      attractions: ['Opus One Winery — world-class tastings just minutes away.', 'Oxbow Public Market — artisan food, wine, and local crafts.', 'Napa Valley Wine Train — a scenic rail experience.', 'Hot air balloon rides over the vineyards at sunrise.'],
+    },
+    party: {
+      label: 'The People We Love', title: 'Wedding Party',
+      subtitle: 'The extraordinary people standing beside us on our day — each one a chapter in the story of who we are',
+      bridesmaids: [
+        { name: 'Sophia Chen', role: 'Maid of Honor', bio: 'Isabella\'s best friend since college and the keeper of all her secrets.', image: '/images/gallery1.png' },
+        { name: 'Olivia Martinez', role: 'Bridesmaid', bio: 'Isabella\'s sister and the family\'s resident comedian.', image: '/images/gallery4.png' },
+        { name: 'Emma Thompson', role: 'Bridesmaid', bio: 'A childhood friend who flew across the country to be here.', image: '/images/gallery6.png' },
+      ],
+      groomsmen: [
+        { name: 'James Mitchell', role: 'Best Man', bio: 'Alexander\'s brother and lifelong partner in crime.', image: '/images/gallery2.png' },
+        { name: 'Daniel Park', role: 'Groomsman', bio: 'College roommate turned business partner.', image: '/images/gallery3.png' },
+        { name: 'Lucas Rivera', role: 'Groomsman', bio: 'Alexander\'s oldest friend — bonded over terrible action movies.', image: '/images/gallery5.png' },
       ],
     },
     gallery: {
-      label: 'Captured Moments',
-      title: 'Gallery',
+      label: 'Captured Moments', title: 'Gallery',
       subtitle: 'A glimpse of the moments, details, and places that make our story beautiful',
       photos: [
         { src: '/images/hero.png', alt: 'Couple in the garden at golden hour' },
@@ -145,111 +159,59 @@ async function seed() {
         { src: '/images/gallery6.png', alt: 'Wedding rings on velvet box' },
       ],
     },
-    party: {
-      label: 'The People We Love',
-      title: 'Wedding Party',
-      subtitle: 'The extraordinary people standing beside us on our day',
-      bridesmaids: [
-        { name: 'Sophia Chen', role: 'Maid of Honor', bio: 'Isabella\'s best friend since college.', image: '/images/gallery1.png' },
-        { name: 'Olivia Martinez', role: 'Bridesmaid', bio: 'Isabella\'s sister and the family\'s resident comedian.', image: '/images/gallery4.png' },
-        { name: 'Emma Thompson', role: 'Bridesmaid', bio: 'A childhood friend who flew across the country.', image: '/images/gallery6.png' },
-      ],
-      groomsmen: [
-        { name: 'James Mitchell', role: 'Best Man', bio: 'Alexander\'s brother and lifelong partner in crime.', image: '/images/gallery2.png' },
-        { name: 'Daniel Park', role: 'Groomsman', bio: 'College roommate turned business partner.', image: '/images/gallery3.png' },
-        { name: 'Lucas Rivera', role: 'Groomsman', bio: 'Alexander\'s oldest friend.', image: '/images/gallery5.png' },
-      ],
-    },
-  };
-
-  // Replace image URLs with Cloudinary URLs
-  const seededData = replaceImageUrls(DEFAULTS, urlMap);
-
-  // Seed each collection (skip if data exists)
-  const seeds = [
-    { model: Hero, key: 'hero' },
-    { model: Story, key: 'story' },
-    { model: Gallery, key: 'gallery' },
-    { model: Party, key: 'party' },
-  ];
-
-  // These don't have images, seed with originals
-  const noImageSeeds = [
-    { model: Events, data: {
-      label: 'The Celebration', title: 'Event Details',
-      subtitle: 'We would be honored to have you share in the joy of our wedding day',
-      ceremony: { label: 'The Ceremony', title: 'Exchange of Vows', time: 'Four o\'clock in the afternoon', location: 'The Rose Garden', venue: 'The Grand Estate', address: '1234 Vineyard Lane\nNapa Valley, CA 94558', dressCode: 'Black Tie Optional' },
-      reception: { label: 'The Reception', title: 'Dinner & Dancing', time: 'Six o\'clock in the evening', location: 'The Grand Ballroom', venue: 'The Grand Estate', address: '1234 Vineyard Lane\nNapa Valley, CA 94558', dressCode: 'Cocktail attire welcome' },
-      mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d49715.07226863959!2d-122.32!3d38.30',
-      directionsUrl: 'https://maps.google.com/?q=Napa+Valley+CA',
-    }},
-    { model: Travel, data: {
-      label: 'Getting There', title: 'Travel & Stay',
-      subtitle: 'Napa Valley is a destination worth savoring.',
-      hotels: [
-        { name: 'The Vineyard Inn', stars: 5, distance: '0.5 miles from venue', description: 'A boutique hotel nestled among the vineyards.', link: '#', image: '' },
-        { name: 'Napa Valley Lodge', stars: 4, distance: '2 miles from venue', description: 'Charming lodge with a pool and spa.', link: '#', image: '' },
-        { name: 'The Harvest Inn', stars: 4, distance: '3.5 miles from venue', description: 'Cozy and affordable with beautiful garden grounds.', link: '#', image: '' },
-      ],
-      transport: ['The nearest airport is SFO.', 'Complimentary valet parking.', 'Shuttle available.', 'VINE bus regional transit.'],
-      attractions: ['Opus One Winery', 'Oxbow Public Market', 'Napa Valley Wine Train', 'Hot air balloon rides'],
-    }},
-    { model: Registry, data: {
+    registry: {
       label: 'With Gratitude', title: 'Registry',
-      note: 'Your presence at our wedding is the greatest gift of all.',
+      note: 'Your presence at our wedding is the greatest gift of all. But if you\'d like to honor us with something more, we\'ve curated a few registries below.',
       registries: [
-        { name: 'Crate & Barrel', description: 'Kitchen essentials and home décor.', icon: 'home', link: '#' },
-        { name: 'Honeymoon Fund', description: 'Help us create unforgettable memories.', icon: 'plane', link: '#' },
+        { name: 'Crate & Barrel', description: 'Kitchen essentials, home décor, and the beautiful everyday things.', icon: 'home', link: '#' },
+        { name: 'Honeymoon Fund', description: 'Help us create unforgettable memories on our honeymoon to the Amalfi Coast.', icon: 'plane', link: '#' },
         { name: 'Williams Sonoma', description: 'Cookware, linens, and things that make a house a home.', icon: 'gift', link: '#' },
       ],
-    }},
-    { model: Faq, data: {
+    },
+    faq: {
       label: 'Questions', title: 'Frequently Asked',
       subtitle: 'Everything you need to know before the big day',
       questions: [
-        { q: 'What is the dress code?', a: 'Black tie optional.' },
-        { q: 'Can I bring a plus-one?', a: 'Only guests named on the invitation.' },
-        { q: 'Are children welcome?', a: 'Adults-only celebration.' },
-        { q: 'Where should I park?', a: 'Complimentary valet parking.' },
-        { q: 'When is the RSVP deadline?', a: 'September 1, 2026.' },
+        { q: 'What is the dress code?', a: 'Black tie optional. We\'d love for you to dress up and feel your best! The ceremony is outdoors on grass, so keep that in mind for footwear.' },
+        { q: 'Can I bring a plus-one?', a: 'Due to venue capacity, we can only accommodate guests specifically named on the invitation. If you received a "plus one" on your invite, you\'re welcome to bring a guest.' },
+        { q: 'Are children welcome?', a: 'While we love your little ones, we\'ve decided to make this an adults-only celebration so everyone can relax and enjoy the evening.' },
+        { q: 'Where should I park?', a: 'Complimentary valet parking is available at the venue entrance. Self-parking is also available in the main lot.' },
+        { q: 'Will the ceremony be indoors or outdoors?', a: 'The ceremony will be held outdoors in The Rose Garden, weather permitting. In case of rain, we have a backup in the Glass Conservatory.' },
+        { q: 'When is the RSVP deadline?', a: 'Please respond by September 1, 2026.' },
+        { q: 'Can I take photos during the ceremony?', a: 'We kindly ask for an unplugged ceremony — put your phones away and be fully present with us. The reception is fair game!' },
+        { q: 'What time should I arrive?', a: 'We recommend arriving by 3:30 PM. The ceremony begins promptly at 4:00 PM.' },
       ],
-    }},
-    { model: Footer, data: {
+    },
+    footer: {
       monogram: 'A & I',
       hashtag: '#AlexanderAndIsabella',
       contactEmail: 'wedding@alexanderandisabella.com',
       contactPhone: '(555) 123-4567',
       contactName: 'Sarah Mitchell (Maid of Honor)',
       creditText: 'Made with love for October 18, 2026',
-    }},
-  ];
+    },
+  };
 
-  console.log('\n🌱 Seeding database...\n');
+  // Replace image paths with Cloudinary URLs
+  const seededData = replaceUrls(DEFAULTS, urlMap);
 
-  for (const { model, key } of seeds) {
-    const count = await model.countDocuments();
-    if (count === 0) {
-      await model.create(seededData[key]);
-      console.log(`  ✅ Seeded ${key} (with Cloudinary image URLs)`);
+  console.log('🌱 Seeding database...\n');
+
+  for (const [name, data] of Object.entries(seededData)) {
+    const existing = await getSection(name);
+    if (!existing) {
+      await upsertSection(name, data);
+      console.log(`  ✅ Seeded ${name}`);
     } else {
-      console.log(`  ⏭️  ${key} already has data, skipping`);
+      // Update existing data with Cloudinary URLs
+      await upsertSection(name, data);
+      console.log(`  🔄 Updated ${name} with Cloudinary URLs`);
     }
   }
 
-  for (const { model, data } of noImageSeeds) {
-    const count = await model.countDocuments();
-    if (count === 0) {
-      await model.create(data);
-      console.log(`  ✅ Seeded ${model.modelName}`);
-    } else {
-      console.log(`  ⏭️  ${model.modelName} already has data, skipping`);
-    }
-  }
+  console.log('\n🎉 Seed complete! Database and images are ready.\n');
 
-  console.log('\n🎉 Seed complete! Your database and images are ready.');
-  console.log('   You can now run: node server.js\n');
-
-  await mongoose.disconnect();
+  await pool.end();
   process.exit(0);
 }
 
