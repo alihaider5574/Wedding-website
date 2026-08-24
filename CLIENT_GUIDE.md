@@ -1,136 +1,161 @@
-# 💒 Wedding Website & Admin Panel — Client Guide
+# 💒 Luxury Wedding Website & Admin Panel — Client Delivery Guide
 
-A complete guide designed to help couples understand, customize, and manage their interactive luxury wedding website and content backend.
-
----
-
-## 📌 Executive Summary
-
-This website is a **modern, high-end, responsive wedding platform** tailored for couples to share their special day with guests. It combines elegant design aesthetics (glassmorphism, ambient typography, gold accents, smooth scroll animations) with a powerful, easy-to-use **Admin Content Management Panel**.
-
-### Key Highlights
-- **10 Dedicated Website Sections**: Hero, Our Story, Event Details, Travel & Stay, Wedding Party, Photo Gallery, Digital RSVP, Gift Registry, FAQ, and Footer.
-- **Instant Admin Management**: Passkey-protected dashboard (`/admin`) allowing real-time edits to text, photos, milestones, and registry items without touching code.
-- **Interactive Digital RSVP System**: Guests can respond online, specify total headcount, select gourmet meal options, and leave song requests.
-- **Live RSVP Analytics**: Built-in dashboard to monitor response rates, total guest headcounts, meal preference breakdowns, and song requests.
-- **100% Mobile & Desktop Responsive**: Tailored for smartphones, tablets, and desktop displays.
+A complete, professional technical & operational handbook for opening, running, managing, and deploying the Wedding Website.
 
 ---
 
-## 🌐 Public Website Breakdown (Guest View)
+## 📌 Executive Overview
 
-When guests visit the website (`/`), they experience a smooth, single-page luxury experience with floating navigation:
-
-### 1. 🖼️ Hero Section & Live Countdown
-- **Visuals**: Full-bleed romantic background photo with dark vignette gradient overlay.
-- **Content**: Pre-title line, Couple's Names ("Alexander & Isabella"), Wedding Date, and Venue location.
-- **Live Countdown**: Animated real-time clock counting down Days, Hours, Minutes, and Seconds until the wedding.
-- **Call to Action**: "Kindly Respond" button jumping directly to the RSVP form.
-
-### 2. 📖 Our Story (Timeline)
-- **Concept**: A visual narrative timeline highlighting key moments in the couple's journey.
-- **Default Milestones**:
-  1. *How We Met* (City rooftop dinner party)
-  2. *The First "I Love You"* (Redwood forest hike)
-  3. *Moving In Together* (Cozy city apartment)
-  4. *The Proposal* (Coastal sunset)
-- **Design**: Alternating cards featuring custom milestone photos and romantic story text.
-
-### 3. 📅 Event Details (Ceremony & Reception)
-- **Ceremony Block**: Time, exact location (e.g. The Rose Garden), address, and dress code (Black Tie Optional).
-- **Reception Block**: Dinner & dancing start time, location (The Grand Ballroom), address, and attire notes.
-- **Interactive Map**: Built-in Google Maps preview with a direct "Get Directions" button for guests.
-
-### 4. 🏨 Travel & Accommodation
-- **Hotel Cards**: Selected hotel recommendations with star ratings, distance from venue, descriptions, and direct booking links.
-- **Transport Tips**: Clear notes regarding airport distance, shuttle schedules, and valet parking.
-- **Local Attractions**: Curated list of nearby spots for out-of-town guests (wineries, markets, balloon rides).
-
-### 5. 👥 Wedding Party
-- **Sections**: "The Bride's Side" & "The Groom's Side".
-- **Member Cards**: Maid of Honor, Best Man, Bridesmaids, and Groomsmen featuring individual portrait photos, roles, and personalized bios.
-
-### 6. 📷 Photo Gallery & Lightbox
-- **Grid Layout**: Responsive masonry photo grid.
-- **Interactive Lightbox**: Clicking any photo opens a full-screen high-resolution slider with keyboard controls (Arrow keys & Escape to close).
-
-### 7. 📋 Interactive Digital RSVP Form
-- **Form Fields**:
-  - Full Name & Email Address
-  - Attendance Status (*Joyfully Accept* vs. *Regretfully Decline*)
-  - Number of Guests (1 to 4)
-  - Gourmet Meal Preference (*Filet Mignon, Pan-Seared Salmon, Herb-Roasted Chicken, Garden Risotto, Vegan Stack*)
-  - Song Request (*What song will get you on the dance floor?*)
-  - Dietary Restrictions & Special Notes
-- **Instant Validation**: Clear inline feedback ensuring required fields are completed.
-
-### 8. 🎁 Gift Registry
-- **Curated Cards**: Direct links to store registries (e.g., Crate & Barrel, Williams Sonoma) and a custom Honeymoon Fund.
-- **Custom Note**: Warm message thanking guests for their presence.
-
-### 9. ❓ FAQ (Frequently Asked Questions)
-- **Accordion Style**: Clean Q&A blocks answering top guest questions (dress code, plus-ones, child policies, parking, unplugged ceremony rules).
-
-### 10. 🔗 Footer
-- **Monogram & Hashtag**: Custom wedding monogram (e.g., `A & I`) and official event hashtag (`#AlexanderAndIsabella`).
-- **Contact Info**: Maid of Honor / Wedding Planner contact email and phone number.
+This project is a **modern, full-stack luxury wedding platform** featuring:
+- **10 Elegant Interactive Sections**: Hero with Live Countdown, Our Story Timeline, Event Details with Google Maps, Travel & Accommodations, Wedding Party, Photo Gallery Slider, Interactive Digital RSVP Form, Gift Registry, FAQ Accordion, and Footer.
+- **Passkey-Protected Admin Panel (`/admin`)**: Edit text, manage photos, track RSVPs, view meal breakdowns, and download song requests without editing code.
+- **Modern Cloud Architecture**: Built with React (Vite), Express backend, Neon PostgreSQL Database, and Cloudinary image hosting.
 
 ---
 
-## 🔑 Admin Content Management System (`/admin`)
+## 🚀 1. How to Open the Project in Antigravity
 
-The Admin Panel empowers couples (or wedding planners) to manage 100% of the website content without technical skills.
+**Antigravity** is your AI pair programming agentic IDE. Here is how to open and manage this project:
 
-- **Access URL**: `http://localhost:5173/admin`
-- **Default Passkey**: `wedding2026`
+### Step 1: Open Folder
+1. Launch **Antigravity**.
+2. Click **File** ➔ **Open Folder...** (or press `Ctrl + O` on Windows / `Cmd + O` on Mac).
+3. Select the `Wedding` project folder (`c:\Users\GEO COMPUTER S\Desktop\Wedding`).
 
-### Admin Features & Capabilities
-
-| Section | What You Can Edit / Upload |
-| :--- | :--- |
-| **🖼️ Hero** | Upload new hero background photo, edit couple names, wedding date & time, venue name, and button text. |
-| **📖 Our Story** | Edit titles, descriptions, and upload photos for each milestone; add or remove timeline events. |
-| **📅 Events** | Edit ceremony & reception schedules, venue names, addresses, dress codes, and Google Maps links. |
-| **🏨 Travel** | Add/edit hotel recommendation cards, transport instructions, and local attraction suggestions. |
-| **👥 Wedding Party** | Upload photos, names, roles, and bios for both the Bride's and Groom's sides. |
-| **📷 Gallery** | **Drag-and-drop batch photo uploader**, single-click photo deletion, and custom image alt text. |
-| **📋 RSVP Dashboard** | Real-time totals (Attending vs. Declined, Total Guests), meal choice charts, song requests list, and RSVP table deletion. |
-| **🎁 Registry** | Edit registry card names, descriptions, icons, links, and intro note. |
-| **❓ FAQ** | Add, edit, or delete Q&A pairs for guests. |
-| **🔗 Footer** | Edit monogram, official hashtag, contact phone/email, and footer credit line. |
+### Step 2: Explore the Workspace
+- `src/` — React frontend components & styling.
+- `src/admin/` — Admin Panel tabs & components.
+- `server.js` — Express backend API routes.
+- `db.js` — Neon PostgreSQL database connection & query helpers.
+- `.env` — Secret environment variables (Database URL, Cloudinary keys, Admin Passkey).
+- `vercel.json` — Vercel serverless deployment & routing configuration.
 
 ---
 
-## 🛠️ Step-by-Step Guide for the Couple
+## 💻 2. How to Run the Project Locally
 
-### How to Upload Photos
-1. Navigate to `http://localhost:5173/admin` and log in.
-2. Select the tab for the photo you wish to update (e.g., **Hero**, **Our Story**, **Wedding Party**, or **Gallery**).
-3. Drag & drop your image file onto the upload box (or click to select from your device).
-4. Watch the progress bar complete — your uploaded photo will automatically display on the website!
-
-### How to Track Guest RSVPs
-1. Open `/admin` and click the **RSVP** tab.
-2. Review the top summary cards: **Total Responses**, **Attending**, **Declined**, and **Total Guests**.
-3. View the **Meal Preferences** progress bars to forward total counts to your caterer.
-4. Scroll through the **Song Requests** list to hand off to your DJ.
-
----
-
-## ⚙️ Quick Start Commands (For Developers / Hosts)
-
-To run the application locally:
-
+### Step 1: Install Dependencies
+Open the built-in terminal (`Ctrl + ~`) in Antigravity and run:
 ```bash
-# 1. Start the Backend API Server (Port 3001)
-node server.js
-
-# 2. Start the Frontend Vite Dev Server (Port 5173)
-npm run dev
+npm install
 ```
 
+### Step 2: Set Up Environment Variables
+Ensure your `.env` file in the project root contains your secret keys:
+```env
+DATABASE_URL=postgresql://neondb_owner:npg_X2yAIGLbw1pD@ep-lingering-snow-aydaf8jo-pooler.c-5.us-east-2.aws.neon.tech/neondb?sslmode=require
+CLOUDINARY_CLOUD_NAME=n7dwstwv
+CLOUDINARY_API_KEY=675784526235696
+CLOUDINARY_API_SECRET=ZT_ptLahdVXP501cUx-L62RPpLI
+ADMIN_PIN=wedding2026
+PORT=3001
+```
+
+### Step 3: Start Development Servers
+You can run both frontend and backend concurrently or separately:
+
+**Option A: Running Frontend Dev Server**
+```bash
+npm run dev
+```
+👉 Access the public website at: `http://localhost:5173`
+👉 Access the admin panel at: `http://localhost:5173/admin`
+
+**Option B: Running Backend API Server Locally**
+```bash
+node server.js
+```
+👉 Access backend API overview at: `http://localhost:3001/api`
+
 ---
 
-## 📄 Summary
+## 🌐 3. Deployment Guide (Free vs. Paid)
 
-This project delivers a complete, professional, white-label solution ready for wedding clients. All data is automatically persisted in the `data/` directory as JSON files, making backups simple and straightforward.
+### 🆓 FREE Deployment Options
+
+#### Option A: Vercel + Neon DB + Cloudinary (RECOMMENDED & PRE-CONFIGURED)
+* **Cost**: $0 / month (100% Free Forever)
+* **Performance**: Ultra-fast Serverless & Global Edge CDN
+* **Database**: Neon PostgreSQL (Free Tier)
+* **Media**: Cloudinary CDN (Free Tier)
+
+**Step-by-Step Vercel Deployment**:
+1. Push your latest code to GitHub:
+   ```bash
+   git add .
+   git commit -m "Deploying to Vercel"
+   git push origin main
+   ```
+2. Go to **[vercel.com](https://vercel.com/)** and log in.
+3. Click **Add New...** ➔ **Project**.
+4. Import your GitHub repository: `alihaider5574/Wedding-website`.
+5. In the **Environment Variables** section, add the following 5 keys:
+   - `DATABASE_URL` ➔ *(your Neon database URL)*
+   - `CLOUDINARY_CLOUD_NAME` ➔ `n7dwstwv`
+   - `CLOUDINARY_API_KEY` ➔ `675784526235696`
+   - `CLOUDINARY_API_SECRET` ➔ `ZT_ptLahdVXP501cUx-L62RPpLI`
+   - `ADMIN_PIN` ➔ `wedding2026`
+6. Click **Deploy**.
+   - Your live website will be generated at `https://<your-project>.vercel.app`
+   - Admin Panel will be at `https://<your-project>.vercel.app/admin`
+
+---
+
+#### Option B: Render.com (Alternative Free Hosting)
+* **Cost**: $0 / month
+* **Limitations**: Server spins down after 15 minutes of inactivity (30-second cold start on first load).
+
+**Step-by-Step Render Deployment**:
+1. Sign up at **[render.com](https://render.com/)**.
+2. Click **New +** ➔ **Web Service**.
+3. Connect GitHub repository `alihaider5574/Wedding-website`.
+4. Build Command: `npm install && npm run build`
+5. Start Command: `node server.js`
+6. Add the same Environment Variables (`DATABASE_URL`, `CLOUDINARY_*`, `ADMIN_PIN`).
+
+---
+
+### 💳 PAID Deployment Options (For High-End Production)
+
+If the client wants a **custom domain** (e.g., `www.alexanderandisabella.com`), zero downtime, and dedicated server capacity:
+
+#### Option A: Vercel Pro + Custom Domain
+* **Cost**: ~$20 / month (or $12/year if only buying custom domain on Vercel Free Plan)
+* **Benefits**:
+  - Custom branded domain (`www.ourwedding2026.com`) with automated SSL Certificate.
+  - Unlimited serverless function execution & team collaboration.
+  - Zero server maintenance.
+
+**How to Add Custom Domain on Vercel**:
+1. Deploy on Vercel (Free).
+2. Go to Project Settings ➔ **Domains**.
+3. Enter client's domain name (e.g. `alexanderandisabella.com`).
+4. Update DNS records (CNAME/A record) at Namecheap/GoDaddy as directed by Vercel.
+
+---
+
+#### Option B: DigitalOcean / AWS VPS (Self-Hosted Dedicated Server)
+* **Cost**: ~$5 – $12 / month
+* **Benefits**:
+  - Full server control with Node.js PM2 process manager or Docker container.
+  - Dedicated CPU/RAM with zero cold starts.
+
+**Deployment Outline**:
+1. Create a $6/mo Ubuntu Droplet on DigitalOcean.
+2. Install Node.js, Git, and NGINX reverse proxy.
+3. Clone repository, run `npm run build` and `pm2 start server.js`.
+4. Point custom domain A Record to Droplet IP and issue free SSL using Certbot (`sudo certbot --nginx`).
+
+---
+
+## 🔑 4. Client Handover Checklist
+
+When delivering this project to your client, send them this summary:
+
+1. **Website URL**: `https://<your-app>.vercel.app/`
+2. **Admin Dashboard URL**: `https://<your-app>.vercel.app/admin`
+3. **Admin Passkey**: `wedding2026` *(Can be updated in Vercel Environment Variables `ADMIN_PIN`)*
+4. **Features Ready for Use**:
+   - Live Countdown timer updates automatically.
+   - Guests can fill out RSVP form; responses appear instantly in `/admin` under the **RSVP** tab.
+   - Photos can be uploaded directly in `/admin` under **Gallery**, **Hero**, **Story**, or **Party** tabs.
